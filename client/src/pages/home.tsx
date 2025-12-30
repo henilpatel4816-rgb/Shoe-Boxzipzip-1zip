@@ -9,11 +9,11 @@ export default function Home() {
   const latestProducts = products?.slice(0, 8); // Show latest 8
 
   const categories = [
-    { name: "Sneakers", img: "https://images.unsplash.com/photo-1552346154-21d32810aba3?auto=format&fit=crop&q=80" },
-    { name: "Formal", img: "https://images.unsplash.com/photo-1614252369475-531eba835eb1?auto=format&fit=crop&q=80" },
-    { name: "Sports", img: "https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&q=80" },
-    { name: "Sliders", img: "https://images.unsplash.com/photo-1603808033192-082d6919d3e1?auto=format&fit=crop&q=80" },
-    { name: "Crocs", img: "https://images.unsplash.com/photo-1592078615290-033ee584e267?auto=format&fit=crop&q=80" },
+    { name: "Sneakers", img: "/images/sneakers.jpg" },
+    { name: "Formal", img: "/images/formal.jpg" },
+    { name: "Sports", img: "/images/sports.jpg" },
+    { name: "Sliders", img: "/images/sliders.jpg" },
+    { name: "Crocs", img: "/images/crocs.jpg" },
   ];
 
   return (
