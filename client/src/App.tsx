@@ -14,6 +14,7 @@ import Admin from "@/pages/admin";
 import Login from "@/pages/login";
 import AdminLogin from "@/pages/admin-login";
 import CustomerLogin from "@/pages/customer-login";
+import Cart from "@/pages/cart";
 
 function Router() {
   return (
@@ -26,6 +27,7 @@ function Router() {
         <Route path="/login" component={Login} />
         <Route path="/admin-login" component={AdminLogin} />
         <Route path="/customer-login" component={CustomerLogin} />
+        <Route path="/cart" component={Cart} />
         <Route component={NotFound} />
       </Switch>
     </Layout>

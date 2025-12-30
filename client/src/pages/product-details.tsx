@@ -1,7 +1,7 @@
 import { useParams, useLocation } from "wouter";
 import { useProduct } from "@/hooks/use-products";
 import { useState } from "react";
-import { Loader2, ArrowLeft, Share2, Check } from "lucide-react";
+import { Loader2, ArrowLeft, Share2, Check, ShoppingBag } from "lucide-react";
 import { FaWhatsapp } from "react-icons/fa";
 import { motion } from "framer-motion";
 
@@ -113,6 +113,21 @@ export default function ProductDetails() {
             </div>
 
             <div className="flex flex-col gap-4 mt-auto">
+              <button
+                onClick={() => {
+                  const cart = JSON.parse(localStorage.getItem('cart') || '[]');
+                  const exists = cart.find((item: any) => item.id === product.id);
+                  if (!exists) {
+                    cart.push(product);
+                    localStorage.setItem('cart', JSON.stringify(cart));
+                    window.dispatchEvent(new Event('storage'));
+                  }
+                  setLocation("/cart");
+                }}
+                className="w-full bg-primary hover:bg-red-600 text-white py-4 flex items-center justify-center gap-3 font-bold text-lg uppercase tracking-wider shadow-lg transition-all"
+              >
+                <ShoppingBag size={24} /> Add to Cart
+              </button>
               <a 
                 href={whatsappLink}
                 target="_blank"

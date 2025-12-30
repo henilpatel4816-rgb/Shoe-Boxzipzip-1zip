@@ -2,7 +2,7 @@ import { Link, useLocation } from "wouter";
 import { IntroOverlay } from "./ui/intro-overlay";
 import { WhatsAppButton } from "./ui/whatsapp-button";
 import { ShoppingBag, Menu, X, Instagram, Facebook } from "lucide-react";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useAuth } from "@/hooks/use-auth";
 import { Button } from "@/components/ui/button";
 
@@ -10,10 +10,25 @@ export function Layout({ children }: { children: React.ReactNode }) {
   const [location] = useLocation();
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const { user, logout } = useAuth();
+  const [cartCount, setCartCount] = useState(0);
   
   const categories = [
     "Sneakers", "Formal", "Sliders", "Crocs", "Sports", "Boots", "Offer"
   ];
+
+  useEffect(() => {
+    const updateCartCount = () => {
+      const cart = JSON.parse(localStorage.getItem('cart') || '[]');
+      setCartCount(cart.length);
+    };
+    updateCartCount();
+    window.addEventListener('storage', updateCartCount);
+    const interval = setInterval(updateCartCount, 1000);
+    return () => {
+      window.removeEventListener('storage', updateCartCount);
+      clearInterval(interval);
+    };
+  }, []);
 
   const NavLink = ({ href, children }: { href: string, children: React.ReactNode }) => {
     const isActive = location === href || location.startsWith(href + "/");
@@ -45,7 +60,6 @@ export function Layout({ children }: { children: React.ReactNode }) {
             </span>
           </Link>
 
-
           {/* Desktop Nav */}
           <nav className="hidden md:flex items-center gap-8">
             <NavLink href="/">Home</NavLink>
@@ -59,8 +73,13 @@ export function Layout({ children }: { children: React.ReactNode }) {
 
           {/* Actions */}
           <div className="flex items-center gap-4">
-            <Link href="/cart" className="relative group hidden md:block">
+            <Link href="/cart" className="relative group flex items-center">
               <ShoppingBag className="w-6 h-6 text-white group-hover:text-primary transition-colors" />
+              {cartCount > 0 && (
+                <span className="absolute -top-2 -right-2 bg-primary text-white text-[10px] font-bold w-4 h-4 rounded-full flex items-center justify-center">
+                  {cartCount}
+                </span>
+              )}
             </Link>
             
             <button 
