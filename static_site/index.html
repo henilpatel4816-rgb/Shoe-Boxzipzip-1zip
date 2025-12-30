@@ -300,7 +300,7 @@
                 category: "Sneakers",
                 price: 15999,
                 discount: 10,
-                image: "https://images.unsplash.com/photo-1549298916-b41d501d3772?auto=format&fit=crop&q=80"
+                image: "uploads/944a635d8bb1b99df7fbfbb8237babb2"
             },
             {
                 id: 2,
@@ -308,7 +308,7 @@
                 category: "Formal",
                 price: 4999,
                 discount: 0,
-                image: "https://images.unsplash.com/photo-1533867617858-e7b97e060509?auto=format&fit=crop&q=80"
+                image: "uploads/0dbb59ce8f7580b774d7bcba8c3b7a39"
             },
             {
                 id: 3,
@@ -316,31 +316,7 @@
                 category: "Sliders",
                 price: 1299,
                 discount: 15,
-                image: "https://images.unsplash.com/photo-1603487742131-4160ec999306?auto=format&fit=crop&q=80"
-            },
-            {
-                id: 4,
-                name: "All-Terrain Sports Shoe",
-                category: "Sports",
-                price: 3499,
-                discount: 5,
-                image: "https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&q=80"
-            },
-            {
-                id: 5,
-                name: "Urban Explorer Boots",
-                category: "Boots",
-                price: 6499,
-                discount: 20,
-                image: "https://images.unsplash.com/photo-1520639889313-7272a7473783?auto=format&fit=crop&q=80"
-            },
-            {
-                id: 6,
-                name: "Classic Crocs Black",
-                category: "Crocs",
-                price: 2499,
-                discount: 0,
-                image: "https://images.unsplash.com/photo-1626242557404-e0a5c48b886d?auto=format&fit=crop&q=80"
+                image: "uploads/c09f3b909bdba66d3704e4cad72cd60e"
             }
         ];
 
@@ -351,10 +327,13 @@
                     ? product.price * (1 - product.discount / 100) 
                     : product.price;
                 
+                // Fixed image path handling for static site
+                const imagePath = product.image.startsWith('http') ? product.image : (product.image.startsWith('uploads/') ? product.image : 'uploads/' + product.image);
+                
                 return `
                     <div class="product-card" onclick="buyOnWhatsApp('${product.name}', ${Math.round(discountedPrice)})">
                         <div class="product-image">
-                            <img src="${product.image}" alt="${product.name}">
+                            <img src="${imagePath}" alt="${product.name}" onerror="this.src='https://images.unsplash.com/photo-1549298916-b41d501d3772?auto=format&fit=crop&q=80'">
                             ${product.discount > 0 ? `<div class="discount-badge">${product.discount}% OFF</div>` : ''}
                         </div>
                         <div class="product-info">
