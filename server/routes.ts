@@ -130,16 +130,24 @@ export async function registerRoutes(
   });
 
   app.get('/api/offer-config', async (req, res) => {
-    const config = await storage.getOfferConfig();
-    res.json(config || { isEnabled: false, message: '', endTime: null });
+    try {
+      const config = await storage.getOfferConfig();
+      res.json(config || { isEnabled: false, message: '', endTime: null });
+    } catch (err) {
+      res.status(500).json({ message: (err as Error).message });
+    }
   });
 
   app.post('/api/offer-config', async (req, res) => {
-    if (!req.session.adminId) {
-      return res.status(401).json({ message: 'Not authenticated' });
+    try {
+      if (!req.session.adminId) {
+        return res.status(401).json({ message: 'Not authenticated' });
+      }
+      const config = await storage.updateOfferConfig(req.body);
+      res.json(config);
+    } catch (err) {
+      res.status(500).json({ message: (err as Error).message });
     }
-    const config = await storage.updateOfferConfig(req.body);
-    res.json(config);
   });
 
   app.post('/api/admin/logout', (req, res) => {
