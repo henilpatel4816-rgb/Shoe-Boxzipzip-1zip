@@ -51,8 +51,8 @@ export default function CustomerLogin() {
       <div className="absolute inset-0 bg-black/70"></div>
       <Card className="relative z-10 w-full max-w-md bg-card border-white/10">
         <div className="pt-8 flex justify-center">
-          <div className="w-20 h-20 border-2 border-primary overflow-hidden">
-            <img src="/images/logo.jpeg" alt="Logo" className="w-full h-full object-cover" />
+          <div className="w-32 h-32 border-4 border-primary overflow-hidden bg-black flex items-center justify-center">
+            <img src="/images/logo.jpeg" alt="Logo" className="w-full h-full object-contain" />
           </div>
         </div>
         <CardHeader>
