@@ -84,7 +84,8 @@ export default function Admin() {
       if (res.ok) {
         toast({ title: "Success", description: "Offer configuration updated" });
       } else {
-        toast({ title: "Error", description: "Failed to update offer", variant: "destructive" });
+        const errorData = await res.json();
+        toast({ title: "Error", description: errorData.message || "Failed to update offer", variant: "destructive" });
       }
     } catch (err) {
       toast({ title: "Error", description: "Update failed", variant: "destructive" });

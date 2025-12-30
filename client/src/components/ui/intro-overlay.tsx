@@ -33,15 +33,17 @@ export function IntroOverlay() {
             <div className="w-32 h-32 md:w-48 md:h-48 mb-6 relative">
               <div className="absolute inset-0 border-4 border-primary transform rotate-6" />
               <div className="absolute inset-0 border-4 border-white transform -rotate-3" />
-              <img 
-                src="/images/logo.jpeg" 
-                alt="Shoe Box Logo"
-                className="w-full h-full object-cover relative z-10" 
-                onError={(e) => {
-                  e.currentTarget.style.display = 'none';
-                  e.currentTarget.parentElement!.innerHTML += '<div class="flex items-center justify-center h-full w-full bg-black text-white font-display font-bold text-4xl border-2 border-white">SB</div>'
-                }}
-              />
+              <div className="w-full h-full relative z-10 bg-black overflow-hidden flex items-center justify-center">
+                <img 
+                  src="/images/logo.jpeg" 
+                  alt="Shoe Box Logo"
+                  className="w-full h-full object-contain" 
+                  onError={(e) => {
+                    e.currentTarget.style.display = 'none';
+                    e.currentTarget.parentElement!.innerHTML += '<div class="flex items-center justify-center h-full w-full bg-black text-white font-display font-bold text-4xl border-2 border-white">SB</div>'
+                  }}
+                />
+              </div>
             </div>
             
             <h1 className="text-4xl md:text-6xl font-display font-bold text-white tracking-widest uppercase">
