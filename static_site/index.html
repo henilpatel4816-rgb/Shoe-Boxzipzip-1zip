@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shoe Box | Premium Streetwear Footwear</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&family=Oswald:wght@700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #ef4444;
+            --background: #0a0a0a;
+            --card: #141414;
+            --text: #ffffff;
+            --text-muted: #a1a1aa;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--background);
+            color: var(--text);
+            line-height: 1.5;
+            overflow-x: hidden;
+        }
+
+        h1, h2, h3, .font-display {
+            font-family: 'Oswald', sans-serif;
+            text-transform: uppercase;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* Header */
+        header {
+            padding: 20px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            position: sticky;
+            top: 0;
+            background: rgba(10, 10, 10, 0.8);
+            backdrop-filter: blur(10px);
+            z-index: 100;
+        }
+
+        .nav-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+            color: white;
+            font-weight: 900;
+            font-size: 24px;
+        }
+
+        .logo img {
+            height: 40px;
+            border: 2px solid var(--primary);
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 24px;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: var(--text-muted);
+            font-weight: 700;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            transition: color 0.3s;
+        }
+
+        .nav-links a:hover, .nav-links a.active {
+            color: var(--primary);
+        }
+
+        /* Hero Section */
+        .hero {
+            padding: 80px 0;
+            text-align: center;
+            background: linear-gradient(to bottom, #1a1a1a, var(--background));
+        }
+
+        .hero h1 {
+            font-size: 72px;
+            font-weight: 900;
+            margin-bottom: 20px;
+            letter-spacing: -0.02em;
+        }
+
+        .hero p {
+            color: var(--text-muted);
+            font-size: 18px;
+            max-width: 600px;
+            margin: 0 auto 40px;
+        }
+
+        /* Products Grid */
+        .products-section {
+            padding: 60px 0;
+        }
+
+        .section-title {
+            font-size: 32px;
+            margin-bottom: 40px;
+            border-left: 4px solid var(--primary);
+            padding-left: 20px;
+        }
+
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 30px;
+        }
+
+        .product-card {
+            background: var(--card);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            transition: transform 0.3s, border-color 0.3s;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .product-card:hover {
+            transform: translateY(-8px);
+            border-color: var(--primary);
+        }
+
+        .product-image {
+            aspect-ratio: 4/5;
+            background: #1a1a1a;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .product-image img {
+            width: 100%;
+            height: 100%;
+            object-cover: cover;
+            transition: transform 0.5s;
+        }
+
+        .product-card:hover .product-image img {
+            transform: scale(1.1);
+        }
+
+        .discount-badge {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: var(--primary);
+            color: white;
+            padding: 4px 8px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        .product-info {
+            padding: 20px;
+        }
+
+        .category {
+            color: var(--primary);
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            margin-bottom: 8px;
+        }
+
+        .product-name {
+            font-size: 20px;
+            margin-bottom: 12px;
+        }
+
+        .price-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .current-price {
+            font-size: 22px;
+            font-weight: 700;
+        }
+
+        .old-price {
+            color: var(--text-muted);
+            text-decoration: line-through;
+            font-size: 16px;
+        }
+
+        /* Footer */
+        footer {
+            padding: 60px 0;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            margin-top: 80px;
+            text-align: center;
+        }
+
+        .whatsapp-btn {
+            background: #25D366;
+            color: white;
+            padding: 15px 30px;
+            border-radius: 4px;
+            text-decoration: none;
+            font-weight: 700;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 20px;
+            transition: transform 0.3s;
+        }
+
+        .whatsapp-btn:hover {
+            transform: translateY(-3px);
+            background: #20bd5a;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .hero h1 { font-size: 48px; }
+            .nav-links { display: none; }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="container nav-content">
+            <a href="#" class="logo">
+                <img src="assets/logo.png" alt="Logo" onerror="this.style.display='none'; this.nextElementSibling.style.display='block'">
+                <span style="display:none">SHOE BOX</span>
+                SHOE BOX
+            </a>
+            <nav class="nav-links">
+                <a href="#" class="active">Home</a>
+                <a href="#">Sneakers</a>
+                <a href="#">Formal</a>
+                <a href="#">Sliders</a>
+                <a href="#">Crocs</a>
+                <a href="#">Sports</a>
+                <a href="#">Boots</a>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        <section class="hero">
+            <div class="container">
+                <h1>STEP INTO STYLE</h1>
+                <p>Premium streetwear and luxury footwear delivered to your doorstep. Explore our curated collection of the most sought-after styles.</p>
+                <a href="#shop" class="whatsapp-btn" style="background: var(--primary);">SHOP COLLECTION</a>
+            </div>
+        </section>
+
+        <section id="shop" class="products-section">
+            <div class="container">
+                <h2 class="section-title">Latest Arrivals</h2>
+                <div class="products-grid" id="productsGrid">
+                    <!-- Products will be loaded here via JS -->
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="container">
+            <h3>SHOE BOX</h3>
+            <p>Premium Footwear Retailer</p>
+            <a href="https://wa.me/919624487284" target="_blank" class="whatsapp-btn">
+                CONTACT ON WHATSAPP
+            </a>
+            <div style="margin-top: 40px; color: var(--text-muted); font-size: 14px;">
+                &copy; 2025 Shoe Box. All rights reserved.
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Static product data
+        const products = [
+            {
+                id: 1,
+                name: "Nike Air Jordan 1 High",
+                category: "Sneakers",
+                price: 15999,
+                discount: 10,
+                image: "https://images.unsplash.com/photo-1549298916-b41d501d3772?auto=format&fit=crop&q=80"
+            },
+            {
+                id: 2,
+                name: "Classic Oxford Leather",
+                category: "Formal",
+                price: 4999,
+                discount: 0,
+                image: "https://images.unsplash.com/photo-1533867617858-e7b97e060509?auto=format&fit=crop&q=80"
+            },
+            {
+                id: 3,
+                name: "Comfort Sliders v2",
+                category: "Sliders",
+                price: 1299,
+                discount: 15,
+                image: "https://images.unsplash.com/photo-1603487742131-4160ec999306?auto=format&fit=crop&q=80"
+            },
+            {
+                id: 4,
+                name: "All-Terrain Sports Shoe",
+                category: "Sports",
+                price: 3499,
+                discount: 5,
+                image: "https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&q=80"
+            },
+            {
+                id: 5,
+                name: "Urban Explorer Boots",
+                category: "Boots",
+                price: 6499,
+                discount: 20,
+                image: "https://images.unsplash.com/photo-1520639889313-7272a7473783?auto=format&fit=crop&q=80"
+            },
+            {
+                id: 6,
+                name: "Classic Crocs Black",
+                category: "Crocs",
+                price: 2499,
+                discount: 0,
+                image: "https://images.unsplash.com/photo-1626242557404-e0a5c48b886d?auto=format&fit=crop&q=80"
+            }
+        ];
+
+        function renderProducts() {
+            const grid = document.getElementById('productsGrid');
+            grid.innerHTML = products.map(product => {
+                const discountedPrice = product.discount > 0 
+                    ? product.price * (1 - product.discount / 100) 
+                    : product.price;
+                
+                return `
+                    <div class="product-card" onclick="buyOnWhatsApp('${product.name}', ${Math.round(discountedPrice)})">
+                        <div class="product-image">
+                            <img src="${product.image}" alt="${product.name}">
+                            ${product.discount > 0 ? `<div class="discount-badge">${product.discount}% OFF</div>` : ''}
+                        </div>
+                        <div class="product-info">
+                            <p class="category">${product.category}</p>
+                            <h3 class="product-name">${product.name}</h3>
+                            <div class="price-row">
+                                <span class="current-price">₹${Math.round(discountedPrice).toLocaleString('en-IN')}</span>
+                                ${product.discount > 0 ? `<span class="old-price">₹${product.price.toLocaleString('en-IN')}</span>` : ''}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function buyOnWhatsApp(name, price) {
+            const message = encodeURIComponent(`Hi, I'm interested in buying *${name}* for ₹${price.toLocaleString('en-IN')}. Is it available?`);
+            window.open(`https://wa.me/919624487284?text=${message}`, '_blank');
+        }
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', renderProducts);
+    </script>
+</body>
+</html>
