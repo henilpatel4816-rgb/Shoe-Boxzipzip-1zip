@@ -58,7 +58,7 @@ export default function Admin() {
       if (res.ok) {
         const data = await res.json();
         setOfferConfig({
-          isEnabled: data.isEnabled,
+          isEnabled: data.isEnabled || false,
           message: data.message || "",
           endTime: data.endTime ? new Date(data.endTime).toISOString().slice(0, 16) : ""
         });
