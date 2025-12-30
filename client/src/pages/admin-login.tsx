@@ -1,0 +1,95 @@
+import { useState } from "react";
+import { useLocation } from "wouter";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Loader2 } from "lucide-react";
+import { useToast } from "@/hooks/use-toast";
+
+export default function AdminLogin() {
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
+  const [isRegister, setIsRegister] = useState(false);
+  const [, navigate] = useLocation();
+  const { toast } = useToast();
+
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setIsLoading(true);
+    try {
+      const endpoint = isRegister ? "/api/admin/register" : "/api/admin/login";
+      const res = await fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, password }),
+        credentials: "include"
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        toast({ title: "Error", description: data.message, variant: "destructive" });
+        return;
+      }
+      toast({ title: "Success", description: isRegister ? "Admin created!" : "Logged in!" });
+      navigate("/admin");
+    } catch (err) {
+      toast({ title: "Error", description: "Failed to authenticate", variant: "destructive" });
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  return (
+    <div className="min-h-screen flex items-center justify-center bg-black p-4 relative overflow-hidden">
+      <div className="absolute inset-0 bg-black/70"></div>
+      <Card className="relative z-10 w-full max-w-md bg-card border-white/10">
+        <CardHeader>
+          <CardTitle className="text-center font-display text-2xl uppercase">
+            {isRegister ? "Admin Register" : "Admin Login"}
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <div>
+              <label className="text-sm text-white/70 block mb-2">Email</label>
+              <Input
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="admin@shoebox.com"
+                className="bg-background border-white/10"
+                required
+              />
+            </div>
+            <div>
+              <label className="text-sm text-white/70 block mb-2">Password</label>
+              <Input
+                type="password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                placeholder="••••••••"
+                className="bg-background border-white/10"
+                required
+              />
+            </div>
+            <Button
+              type="submit"
+              disabled={isLoading}
+              className="w-full bg-primary hover:bg-red-600 font-bold uppercase"
+            >
+              {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+              {isRegister ? "Register" : "Login"}
+            </Button>
+            <button
+              type="button"
+              onClick={() => setIsRegister(!isRegister)}
+              className="w-full text-sm text-white/50 hover:text-white transition"
+            >
+              {isRegister ? "Already have account? Login" : "Create new account"}
+            </button>
+          </form>
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
