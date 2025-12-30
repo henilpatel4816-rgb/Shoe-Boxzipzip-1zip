@@ -39,9 +39,13 @@ export default function ProductDetails() {
 
   // Prepare WhatsApp message
   const whatsappMessage = encodeURIComponent(
-    `Hi, I'm interested in buying *${product.name}* (Price: ₹${product.price}). Can you share more details?`
+    `Hi, I'm interested in buying *${product.name}* (Price: ₹${Math.round(product.discount > 0 ? product.price * (1 - product.discount / 100) : product.price)}). Can you share more details?`
   );
   const whatsappLink = `https://wa.me/919624487284?text=${whatsappMessage}`;
+
+  const discountedPrice = product.discount > 0 
+    ? product.price * (1 - product.discount / 100) 
+    : product.price;
 
   return (
     <div className="min-h-screen pt-10 pb-20">
@@ -67,6 +71,11 @@ export default function ProductDetails() {
                 alt={product.name} 
                 className="w-full h-full object-contain p-4 group-hover:scale-105 transition-transform duration-500"
               />
+              {product.discount > 0 && (
+                <div className="absolute top-6 right-6 bg-primary text-white text-sm font-bold px-3 py-1.5 uppercase tracking-wider shadow-lg">
+                  {product.discount}% OFF
+                </div>
+              )}
             </motion.div>
             
             <div className="grid grid-cols-4 gap-4">
@@ -95,8 +104,17 @@ export default function ProductDetails() {
               {product.name}
             </h1>
             
-            <div className="text-3xl font-bold text-white mb-8 border-b border-white/10 pb-8">
-              ₹{product.price.toLocaleString('en-IN')}
+            <div className="mb-8 border-b border-white/10 pb-8">
+              <div className="flex items-center gap-4">
+                <span className="text-3xl font-bold text-white">
+                  ₹{Math.round(discountedPrice).toLocaleString('en-IN')}
+                </span>
+                {product.discount > 0 && (
+                  <span className="text-xl text-white/40 line-through">
+                    ₹{product.price.toLocaleString('en-IN')}
+                  </span>
+                )}
+              </div>
             </div>
 
             <div className="prose prose-invert prose-p:text-white/70 mb-10 max-w-none">

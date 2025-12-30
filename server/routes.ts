@@ -249,6 +249,7 @@ export async function registerRoutes(
     if (!req.file) {
       return res.status(400).json({ message: 'No file uploaded' });
     }
+    // Using absolute path or ensuring correct static serving
     const fileUrl = `/uploads/${req.file.filename}`;
     res.json({ url: fileUrl });
   });
