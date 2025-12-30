@@ -4,14 +4,31 @@ import { ArrowRight, X, Clock } from "lucide-react";
 import { useProducts } from "@/hooks/use-products";
 import { ProductCard } from "@/components/product-card";
 import { useState, useEffect } from "react";
+import { Button } from "@/components/ui/button";
 
 export default function Home() {
   const { data: products, isLoading } = useProducts();
   const [showOffer, setShowOffer] = useState(false);
+  const [showWelcome, setShowWelcome] = useState(false);
   const [offerConfig, setOfferConfig] = useState<any>(null);
   const [timeLeft, setTimeLeft] = useState({ days: 0, hours: 0, minutes: 0, seconds: 0 });
+  const [currentSlide, setCurrentSlide] = useState(0);
+
+  const heroImages = [
+    "/images/sneakers.jpg",
+    "/images/formal.jpg",
+    "/images/sports.jpg",
+    "/images/sliders.jpg"
+  ];
 
   useEffect(() => {
+    // Check if welcome popup already shown this session
+    const shown = sessionStorage.getItem("welcomeShown");
+    if (!shown) {
+      setTimeout(() => setShowWelcome(true), 1500);
+      sessionStorage.setItem("welcomeShown", "true");
+    }
+
     fetch("/api/offer-config")
       .then(res => res.json())
       .then(data => {
@@ -20,6 +37,12 @@ export default function Home() {
           setShowOffer(true);
         }
       });
+
+    const slideTimer = setInterval(() => {
+      setCurrentSlide((prev) => (prev + 1) % heroImages.length);
+    }, 4000);
+
+    return () => clearInterval(slideTimer);
   }, []);
 
   useEffect(() => {
@@ -62,7 +85,17 @@ export default function Home() {
       <section className="relative h-[80vh] flex items-center overflow-hidden">
         {/* Abstract Background */}
         <div className="absolute inset-0 bg-neutral-900">
-           <div className="absolute inset-0 opacity-30 bg-[url('https://pixabay.com/get/g65bd1c022469b07a4f068e5e5469d5881c1f21142c41dcb199c621a69ae6c6bfaece13e55eda253ed25432ffbff79635a2d69b2ea67d76414c77a9fa2a88522d_1280.jpg')] bg-cover bg-center mix-blend-overlay"></div>
+           <AnimatePresence mode="wait">
+             <motion.div
+               key={currentSlide}
+               initial={{ opacity: 0 }}
+               animate={{ opacity: 0.4 }}
+               exit={{ opacity: 0 }}
+               transition={{ duration: 1.5 }}
+               className="absolute inset-0 bg-cover bg-center mix-blend-overlay"
+               style={{ backgroundImage: `url('${heroImages[currentSlide]}')` }}
+             />
+           </AnimatePresence>
            <div className="absolute inset-0 bg-gradient-to-t from-black via-transparent to-transparent"></div>
            <div className="absolute inset-0 bg-gradient-to-r from-black/80 via-black/40 to-transparent"></div>
         </div>
@@ -74,7 +107,6 @@ export default function Home() {
             transition={{ duration: 1, delay: 0.5 }}
             className="max-w-2xl"
           >
-            <p className="text-primary font-bold tracking-widest uppercase mb-4 text-lg">New Collection 2024</p>
             <h1 className="text-6xl md:text-8xl font-display font-bold uppercase leading-[0.9] mb-8">
               Step Up <br/> <span className="text-stroke">Your Game</span>
             </h1>
@@ -189,6 +221,44 @@ export default function Home() {
       </section>
 
       <AnimatePresence>
+        {showWelcome && (
+          <div className="fixed inset-0 z-[110] flex items-center justify-center p-4 bg-black/90 backdrop-blur-md">
+            <motion.div
+              initial={{ scale: 0.5, opacity: 0, y: 100 }}
+              animate={{ scale: 1, opacity: 1, y: 0 }}
+              exit={{ scale: 0.5, opacity: 0, y: 100 }}
+              transition={{ type: "spring", damping: 20, stiffness: 100 }}
+              className="relative bg-neutral-900 border border-primary/30 p-10 max-w-lg w-full rounded-3xl shadow-[0_0_50px_rgba(255,0,0,0.2)] text-center overflow-hidden"
+            >
+              <div className="absolute top-0 left-0 w-full h-2 bg-primary"></div>
+              
+              <motion.div
+                initial={{ rotate: -10, scale: 0 }}
+                animate={{ rotate: 0, scale: 1 }}
+                transition={{ delay: 0.3, type: "spring" }}
+                className="w-24 h-24 border-4 border-primary rounded-2xl flex items-center justify-center mx-auto mb-8 rotate-3"
+              >
+                <img src="/images/logo.jpeg" alt="Logo" className="w-full h-full object-cover rounded-xl" />
+              </motion.div>
+
+              <h2 className="text-5xl font-display font-bold uppercase mb-4 tracking-tighter">
+                Welcome to <br/> <span className="text-primary">Shoe Box</span>
+              </h2>
+              
+              <p className="text-white/60 mb-10 text-lg">
+                Your destination for premium footwear. Step into style with our latest collection.
+              </p>
+
+              <Button 
+                onClick={() => setShowWelcome(false)}
+                className="w-full bg-primary hover:bg-red-600 text-white h-16 text-xl font-bold uppercase tracking-widest transition-all hover:scale-105 active:scale-95"
+              >
+                Let's Go
+              </Button>
+            </motion.div>
+          </div>
+        )}
+
         {showOffer && (
           <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
             <motion.div
