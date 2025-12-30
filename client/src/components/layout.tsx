@@ -53,7 +53,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
           {/* Logo */}
           <Link href="/" className="flex items-center gap-2 group">
             <div className="w-10 h-10 border-2 border-primary overflow-hidden">
-               <img src="/images/logo.jpeg" alt="Logo" className="w-full h-full object-cover" /> 
+               <img src="/images/logo.jpeg" alt="Shoe Box Logo" className="w-full h-full object-cover" /> 
             </div>
             <span className="text-2xl font-display font-bold tracking-tighter uppercase group-hover:text-primary transition-colors">
               Shoe Box

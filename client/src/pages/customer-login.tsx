@@ -50,6 +50,11 @@ export default function CustomerLogin() {
     <div className="min-h-screen flex items-center justify-center bg-black p-4 relative overflow-hidden">
       <div className="absolute inset-0 bg-black/70"></div>
       <Card className="relative z-10 w-full max-w-md bg-card border-white/10">
+        <div className="pt-8 flex justify-center">
+          <div className="w-20 h-20 border-2 border-primary overflow-hidden">
+            <img src="/images/logo.jpeg" alt="Logo" className="w-full h-full object-cover" />
+          </div>
+        </div>
         <CardHeader>
           <CardTitle className="text-center font-display text-2xl uppercase">
             {isRegister ? "Customer Register" : "Customer Login"}
