@@ -143,8 +143,16 @@ export async function registerRoutes(
       if (!req.session.adminId) {
         return res.status(401).json({ message: 'Not authenticated' });
       }
-      const config = await storage.updateOfferConfig(req.body);
-      res.json(config);
+      
+      const body = req.body;
+      const config = {
+        isEnabled: body.isEnabled,
+        message: body.message,
+        endTime: body.endTime ? new Date(body.endTime) : null
+      };
+
+      const result = await storage.updateOfferConfig(config);
+      res.json(result);
     } catch (err) {
       res.status(500).json({ message: (err as Error).message });
     }
