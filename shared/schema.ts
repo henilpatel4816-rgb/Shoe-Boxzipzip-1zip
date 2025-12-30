@@ -31,9 +31,18 @@ export const customers = pgTable("customers", {
   createdAt: timestamp("created_at").defaultNow(),
 });
 
+export const offerConfig = pgTable("offer_config", {
+  id: serial("id").primaryKey(),
+  isEnabled: boolean("is_enabled").default(false).notNull(),
+  message: text("message").notNull(),
+  endTime: timestamp("end_time"),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
 export const insertProductSchema = createInsertSchema(products).omit({ id: true, createdAt: true });
 export const insertAdminSchema = createInsertSchema(admins).omit({ id: true, createdAt: true });
 export const insertCustomerSchema = createInsertSchema(customers).omit({ id: true, createdAt: true });
+export const insertOfferConfigSchema = createInsertSchema(offerConfig).omit({ id: true, updatedAt: true });
 
 export type Product = typeof products.$inferSelect;
 export type InsertProduct = z.infer<typeof insertProductSchema>;
@@ -41,3 +50,5 @@ export type Admin = typeof admins.$inferSelect;
 export type InsertAdmin = z.infer<typeof insertAdminSchema>;
 export type Customer = typeof customers.$inferSelect;
 export type InsertCustomer = z.infer<typeof insertCustomerSchema>;
+export type OfferConfig = typeof offerConfig.$inferSelect;
+export type InsertOfferConfig = z.infer<typeof insertOfferConfigSchema>;

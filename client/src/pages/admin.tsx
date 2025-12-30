@@ -24,10 +24,11 @@ import {
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { Trash2, Plus, Loader2, Upload, LogOut } from "lucide-react";
+import { Trash2, Plus, Loader2, Upload, LogOut, Clock } from "lucide-react";
 import { useState, useEffect } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { useLocation } from "wouter";
+import { Switch } from "@/components/ui/switch";
 
 export default function Admin() {
   const { data: products, isLoading: isProductsLoading } = useProducts();
@@ -42,10 +43,55 @@ export default function Admin() {
   const [isLoadingCustomers, setIsLoadingCustomers] = useState(false);
   const [uploadedImages, setUploadedImages] = useState<string[]>([]);
 
+  const [offerConfig, setOfferConfig] = useState({ isEnabled: false, message: "", endTime: "" });
+  const [isUpdatingOffer, setIsUpdatingOffer] = useState(false);
+
   useEffect(() => {
     checkAuth();
     loadCustomers();
+    loadOfferConfig();
   }, []);
+
+  const loadOfferConfig = async () => {
+    try {
+      const res = await fetch("/api/offer-config", { credentials: "include" });
+      if (res.ok) {
+        const data = await res.json();
+        setOfferConfig({
+          isEnabled: data.isEnabled,
+          message: data.message || "",
+          endTime: data.endTime ? new Date(data.endTime).toISOString().slice(0, 16) : ""
+        });
+      }
+    } catch (err) {
+      console.error("Failed to load offer config", err);
+    }
+  };
+
+  const handleUpdateOffer = async (e: React.FormEvent) => {
+    e.preventDefault();
+    try {
+      setIsUpdatingOffer(true);
+      const res = await fetch("/api/offer-config", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          ...offerConfig,
+          endTime: offerConfig.endTime ? new Date(offerConfig.endTime).toISOString() : null
+        }),
+        credentials: "include"
+      });
+      if (res.ok) {
+        toast({ title: "Success", description: "Offer configuration updated" });
+      } else {
+        toast({ title: "Error", description: "Failed to update offer", variant: "destructive" });
+      }
+    } catch (err) {
+      toast({ title: "Error", description: "Update failed", variant: "destructive" });
+    } finally {
+      setIsUpdatingOffer(false);
+    }
+  };
 
   const checkAuth = async () => {
     const res = await fetch("/api/admin/session", { credentials: "include" });
@@ -202,6 +248,7 @@ export default function Admin() {
         <TabsList className="bg-card border border-white/10">
           <TabsTrigger value="products" className="text-white">Products</TabsTrigger>
           <TabsTrigger value="customers" className="text-white">Customers</TabsTrigger>
+          <TabsTrigger value="offers" className="text-white">Offers</TabsTrigger>
         </TabsList>
 
         <TabsContent value="products">
@@ -470,6 +517,59 @@ export default function Admin() {
               </table>
             </div>
           )}
+        </TabsContent>
+
+        <TabsContent value="offers">
+          <Card className="bg-card border-white/10 text-white">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Clock className="w-5 h-5 text-primary" /> Offer Timer Configuration
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <form onSubmit={handleUpdateOffer} className="space-y-6">
+                <div className="flex items-center justify-between p-4 bg-white/5 rounded-lg border border-white/10">
+                  <div>
+                    <h3 className="font-bold">Enable Offer Popup</h3>
+                    <p className="text-sm text-white/50">Show the countdown timer on the homepage</p>
+                  </div>
+                  <Switch 
+                    checked={offerConfig.isEnabled} 
+                    onCheckedChange={(checked) => setOfferConfig({...offerConfig, isEnabled: checked})} 
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <label className="text-sm font-medium">Offer Message</label>
+                  <Input 
+                    placeholder="New Year Sale! Get 50% Off" 
+                    value={offerConfig.message}
+                    onChange={(e) => setOfferConfig({...offerConfig, message: e.target.value})}
+                    className="bg-background border-white/10"
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <label className="text-sm font-medium">End Date & Time</label>
+                  <Input 
+                    type="datetime-local" 
+                    value={offerConfig.endTime}
+                    onChange={(e) => setOfferConfig({...offerConfig, endTime: e.target.value})}
+                    className="bg-background border-white/10"
+                  />
+                </div>
+
+                <Button 
+                  type="submit" 
+                  disabled={isUpdatingOffer}
+                  className="w-full bg-primary hover:bg-red-600 font-bold uppercase"
+                >
+                  {isUpdatingOffer && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                  Save Configuration
+                </Button>
+              </form>
+            </CardContent>
+          </Card>
         </TabsContent>
       </Tabs>
     </div>

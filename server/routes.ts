@@ -129,6 +129,19 @@ export async function registerRoutes(
     res.json({ adminId: req.session.adminId });
   });
 
+  app.get('/api/offer-config', async (req, res) => {
+    const config = await storage.getOfferConfig();
+    res.json(config || { isEnabled: false, message: '', endTime: null });
+  });
+
+  app.post('/api/offer-config', async (req, res) => {
+    if (!req.session.adminId) {
+      return res.status(401).json({ message: 'Not authenticated' });
+    }
+    const config = await storage.updateOfferConfig(req.body);
+    res.json(config);
+  });
+
   app.post('/api/admin/logout', (req, res) => {
     req.session.destroy(() => {
       res.json({ success: true });

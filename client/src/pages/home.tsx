@@ -1,11 +1,51 @@
-import { motion } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 import { Link } from "wouter";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, X, Clock } from "lucide-react";
 import { useProducts } from "@/hooks/use-products";
 import { ProductCard } from "@/components/product-card";
+import { useState, useEffect } from "react";
 
 export default function Home() {
   const { data: products, isLoading } = useProducts();
+  const [showOffer, setShowOffer] = useState(false);
+  const [offerConfig, setOfferConfig] = useState<any>(null);
+  const [timeLeft, setTimeLeft] = useState({ days: 0, hours: 0, minutes: 0, seconds: 0 });
+
+  useEffect(() => {
+    fetch("/api/offer-config")
+      .then(res => res.json())
+      .then(data => {
+        if (data.isEnabled) {
+          setOfferConfig(data);
+          setShowOffer(true);
+        }
+      });
+  }, []);
+
+  useEffect(() => {
+    if (!offerConfig?.endTime) return;
+
+    const timer = setInterval(() => {
+      const end = new Date(offerConfig.endTime).getTime();
+      const now = new Date().getTime();
+      const distance = end - now;
+
+      if (distance < 0) {
+        clearInterval(timer);
+        setShowOffer(false);
+        return;
+      }
+
+      setTimeLeft({
+        days: Math.floor(distance / (1000 * 60 * 60 * 24)),
+        hours: Math.floor((distance % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60)),
+        minutes: Math.floor((distance % (1000 * 60 * 60)) / (1000 * 60)),
+        seconds: Math.floor((distance % (1000 * 60)) / 1000)
+      });
+    }, 1000);
+
+    return () => clearInterval(timer);
+  }, [offerConfig]);
   const latestProducts = products?.slice(0, 8); // Show latest 8
 
   const categories = [
@@ -147,6 +187,58 @@ export default function Home() {
           </div>
         </div>
       </section>
+
+      <AnimatePresence>
+        {showOffer && (
+          <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm">
+            <motion.div
+              initial={{ scale: 0.9, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }}
+              exit={{ scale: 0.9, opacity: 0 }}
+              className="relative bg-card border border-white/10 p-8 max-w-md w-full rounded-2xl shadow-2xl overflow-hidden"
+            >
+              <div className="absolute top-0 left-0 w-full h-1 bg-primary"></div>
+              <button 
+                onClick={() => setShowOffer(false)}
+                className="absolute top-4 right-4 text-white/50 hover:text-white transition-colors"
+              >
+                <X size={24} />
+              </button>
+
+              <div className="text-center">
+                <div className="w-16 h-16 bg-primary/20 rounded-full flex items-center justify-center mx-auto mb-6">
+                  <Clock className="text-primary w-8 h-8 animate-pulse" />
+                </div>
+                <h3 className="text-3xl font-display font-bold uppercase mb-2">Special Offer!</h3>
+                <p className="text-white/70 mb-8">{offerConfig?.message}</p>
+
+                <div className="grid grid-cols-4 gap-2 mb-8">
+                  {[
+                    { label: "Days", value: timeLeft.days },
+                    { label: "Hrs", value: timeLeft.hours },
+                    { label: "Min", value: timeLeft.minutes },
+                    { label: "Sec", value: timeLeft.seconds }
+                  ].map((unit) => (
+                    <div key={unit.label} className="bg-white/5 border border-white/10 rounded-lg p-3">
+                      <div className="text-2xl font-bold font-display">{String(unit.value).padStart(2, '0')}</div>
+                      <div className="text-[10px] uppercase tracking-widest text-white/40">{unit.label}</div>
+                    </div>
+                  ))}
+                </div>
+
+                <Link href="/category/offer">
+                  <button 
+                    onClick={() => setShowOffer(false)}
+                    className="w-full bg-primary hover:bg-red-600 text-white py-4 font-bold uppercase tracking-wider transition-colors rounded-lg"
+                  >
+                    Grab Offer Now
+                  </button>
+                </Link>
+              </div>
+            </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

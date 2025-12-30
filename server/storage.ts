@@ -1,5 +1,5 @@
 import { db } from "./db";
-import { products, admins, customers, type InsertProduct, type Product, type InsertAdmin, type Admin, type InsertCustomer, type Customer } from "@shared/schema";
+import { products, admins, customers, offerConfig, type InsertProduct, type Product, type InsertAdmin, type Admin, type InsertCustomer, type Customer, type OfferConfig, type InsertOfferConfig } from "@shared/schema";
 import { eq, desc } from "drizzle-orm";
 
 export interface IStorage {
@@ -13,6 +13,8 @@ export interface IStorage {
   createCustomer(customer: InsertCustomer): Promise<Customer>;
   getCustomers(): Promise<Customer[]>;
   deleteCustomer(id: number): Promise<void>;
+  getOfferConfig(): Promise<OfferConfig | undefined>;
+  updateOfferConfig(config: InsertOfferConfig): Promise<OfferConfig>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -63,6 +65,21 @@ export class DatabaseStorage implements IStorage {
 
   async deleteCustomer(id: number): Promise<void> {
     await db.delete(customers).where(eq(customers.id, id));
+  }
+
+  async getOfferConfig(): Promise<OfferConfig | undefined> {
+    const [config] = await db.select().from(offerConfig).limit(1);
+    return config;
+  }
+
+  async updateOfferConfig(config: InsertOfferConfig): Promise<OfferConfig> {
+    const existing = await this.getOfferConfig();
+    if (existing) {
+      const [updated] = await db.update(offerConfig).set({ ...config, updatedAt: new Date() }).where(eq(offerConfig.id, existing.id)).returning();
+      return updated;
+    }
+    const [created] = await db.insert(offerConfig).values(config).returning();
+    return created;
   }
 }
 
